@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Guys Golf Trip 2026</title>
+<style>
+  :root {
+    --green-dark: #1a3a1a;
+    --green-mid: #2d5a2d;
+    --green-pale: #e8f5e8;
+    --gold: #c9a84c;
+    --red: #c0392b;
+    --blue: #2471a3;
+    --text: #1a1a18;
+    --text-muted: #6b6a66;
+    --text-faint: #9b9a96;
+    --border: #e0dedb;
+    --bg: #f5f4f0;
+    --card: #ffffff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); }
+
+  .site-header { background: var(--green-dark); color: white; padding: 12px 14px 10px; position: sticky; top: 0; z-index: 100; }
+  .site-header h1 { font-size: 17px; font-weight: 800; letter-spacing: -0.3px; }
+  .site-header .sub { font-size: 11px; color: rgba(255,255,255,0.55); margin-top: 1px; }
+  .site-header .updated { font-size: 10px; color: rgba(255,255,255,0.35); margin-top: 4px; }
+
+  /* CONFIG BANNER */
+  .config-banner { background: #7a3800; color: white; padding: 12px 14px; font-size: 13px; line-height: 1.5; }
+  .config-banner strong { display: block; font-size: 14px; margin-bottom: 4px; }
+  .config-banner code { background: rgba(255,255,255,0.15); border-radius: 4px; padding: 1px 5px; font-size: 12px; }
+
+  .setup-panel { background: var(--card); border-bottom: 1px solid var(--border); padding: 12px 14px; }
+  .setup-panel h2 { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+  .setup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .setup-item { display: flex; align-items: center; gap: 7px; background: var(--bg); border-radius: 8px; padding: 6px 8px; }
+  .av { border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; }
+  .av-sm { width: 26px; height: 26px; font-size: 8px; }
+  .av-md { width: 30px; height: 30px; font-size: 9px; }
+  .setup-item .sname { font-size: 12px; font-weight: 600; flex: 1; }
+  .setup-item input { width: 52px; border: 1px solid var(--border); border-radius: 6px; padding: 3px 5px; font-size: 13px; font-weight: 600; text-align: center; background: white; color: var(--text); }
+  .setup-note { font-size: 10px; color: var(--text-faint); margin-top: 8px; }
+  .btn-set { width: 100%; margin-top: 10px; background: var(--green-mid); color: white; border: none; border-radius: 9px; padding: 11px; font-size: 14px; font-weight: 700; cursor: pointer; }
+
+  .leaderboard { padding: 8px 10px 80px; }
+  .setup-toggle { font-size: 11px; color: var(--green-mid); font-weight: 600; text-align: center; padding: 8px; cursor: pointer; }
+  .sync-status { font-size: 10px; text-align: center; padding: 4px; color: var(--text-faint); }
+  .sync-status.live { color: #1a7a1a; }
+  .sync-status.err { color: var(--red); }
+
+  .lb-table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+  .lb-table thead tr { background: var(--green-dark); }
+  .lb-table thead th { color: rgba(255,255,255,0.75); font-size: 10px; font-weight: 600; padding: 7px 6px; text-align: center; letter-spacing: 0.03em; }
+  .lb-table thead th.left { text-align: left; padding-left: 10px; }
+  .lb-table thead th.net-hdr { background: #1f4a1f; color: rgba(255,255,255,0.9); }
+  .lb-table thead th.grand-hdr { background: #3a6b1a; color: white; }
+  .lb-table tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; }
+  .lb-table tbody tr:last-child { border-bottom: none; }
+  .lb-table tbody tr.editable { cursor: pointer; }
+  .lb-table tbody tr.editable:active { background: #f0f0ee; }
+  .lb-table tbody tr.rank-1 { background: #fdf6e3; }
+  td { padding: 9px 6px; text-align: center; font-size: 13px; }
+  td.left { text-align: left; padding-left: 8px; }
+  .player-cell { display: flex; align-items: center; gap: 7px; }
+  .player-cell .name { font-size: 13px; font-weight: 700; }
+  .player-cell .hcp { font-size: 10px; color: var(--text-faint); }
+  .rank-num { font-size: 12px; font-weight: 700; color: var(--text-muted); }
+  .rank-num.r1 { color: #7a5000; }
+  .rank-num.r2 { color: #4a4a4a; }
+  .rank-num.r3 { color: #7a3800; }
+  .net-val { font-size: 15px; font-weight: 800; }
+  .net-val.under { color: #1a7a1a; }
+  .net-val.even  { color: var(--blue); }
+  .net-val.over  { color: var(--red); }
+  .net-val.blank { color: var(--text-faint); font-size: 12px; font-weight: 400; }
+  .r4pts-val { font-size: 12px; color: var(--text-muted); }
+  .prior-val { font-size: 12px; color: var(--text-faint); }
+  .grand-val { font-size: 15px; font-weight: 800; color: var(--green-mid); background: var(--green-pale); }
+
+  .pts-key { margin-top: 10px; background: var(--card); border-radius: 10px; border: 1px solid var(--border); padding: 10px 12px; }
+  .pts-key h3 { font-size: 10px; font-weight: 700; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+  .pts-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; }
+  .pts-item { background: var(--green-pale); border-radius: 5px; padding: 4px 2px; text-align: center; }
+  .pts-place { font-size: 9px; color: #27500a; font-weight: 700; }
+  .pts-val { font-size: 11px; color: #0f6e56; font-weight: 800; }
+
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; align-items: flex-end; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--card); border-radius: 20px 20px 0 0; padding: 16px 18px 36px; width: 100%; }
+  .modal-handle { width: 36px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 14px; }
+  .modal-player { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .modal-player .info h3 { font-size: 16px; font-weight: 700; }
+  .modal-player .info p { font-size: 11px; color: var(--text-faint); }
+  .score-label { font-size: 11px; color: var(--text-muted); font-weight: 600; margin-bottom: 6px; }
+  .score-display { font-size: 52px; font-weight: 800; text-align: center; height: 60px; line-height: 60px; margin-bottom: 12px; }
+  .score-display.under { color: #1a7a1a; }
+  .score-display.even  { color: var(--blue); }
+  .score-display.over  { color: var(--red); }
+  .score-display.blank { color: var(--text-faint); font-size: 20px; }
+  .quick-btns { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 6px; }
+  .quick-btn { border: 1px solid var(--border); border-radius: 8px; padding: 9px 0; font-size: 14px; font-weight: 700; cursor: pointer; text-align: center; background: var(--bg); }
+  .quick-btn.under { color: #1a7a1a; background: #e8f5e8; border-color: #a0c8a0; }
+  .quick-btn.even  { color: var(--blue); background: #e8f0fb; border-color: #a0b8e0; }
+  .quick-btn.over  { color: var(--red); background: #fdecea; border-color: #e0a0a0; }
+  .quick-btn:active { opacity: 0.65; }
+  .modal-actions { display: flex; gap: 8px; margin-top: 10px; }
+  .btn-cancel { flex: 1; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 13px; font-size: 14px; font-weight: 600; cursor: pointer; color: var(--text-muted); }
+  .btn-save { flex: 2; background: var(--green-mid); color: white; border: none; border-radius: 10px; padding: 13px; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .btn-clear { flex: 1; background: #fdecea; border: 1px solid #e0a0a0; border-radius: 10px; padding: 13px; font-size: 13px; font-weight: 600; cursor: pointer; color: var(--red); }
+</style>
+</head>
+<body>
+
+<div class="site-header">
+  <h1>⛳ Guys Golf Trip 2026</h1>
+  <div class="sub">Final standings · Live leaderboard</div>
+  <div class="updated" id="updated">Connecting...</div>
+</div>
+
+<div id="configBanner" class="config-banner" style="display:none">
+  <strong>⚠️ Firebase not configured yet</strong>
+  Open this file in a text editor, find the <code>FIREBASE_CONFIG</code> section near the top of the script, and paste in your Firebase config object. See the setup instructions below.
+</div>
+
+<div id="setupPanel" class="setup-panel" style="display:none">
+  <h2>Prior round totals (Games 1–6)</h2>
+  <div class="setup-grid" id="setupGrid"></div>
+  <p class="setup-note">Enter each player's cumulative total from Rounds 1–3. This saves to Firebase so everyone sees the same data.</p>
+  <button class="btn-set" onclick="savePriors()">Save & open leaderboard</button>
+</div>
+
+<div class="leaderboard" id="leaderboard" style="display:none">
+  <div class="setup-toggle" onclick="toggleSetup()">✏️ Edit prior totals</div>
+  <div class="sync-status" id="syncStatus">● Connecting to live data...</div>
+  <table class="lb-table">
+    <thead>
+      <tr>
+        <th style="width:28px">#</th>
+        <th class="left">Player</th>
+        <th class="net-hdr" style="width:46px">R4 net</th>
+        <th style="width:44px">R4 pts</th>
+        <th style="width:44px">Prior</th>
+        <th class="grand-hdr" style="width:50px">Total</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+  <div class="pts-key">
+    <h3>Round 4 placement points</h3>
+    <div class="pts-grid">
+      <div class="pts-item"><div class="pts-place">1st</div><div class="pts-val">75</div></div>
+      <div class="pts-item"><div class="pts-place">2nd</div><div class="pts-val">60</div></div>
+      <div class="pts-item"><div class="pts-place">3rd</div><div class="pts-val">50</div></div>
+      <div class="pts-item"><div class="pts-place">4th</div><div class="pts-val">45</div></div>
+      <div class="pts-item"><div class="pts-place">5th</div><div class="pts-val">35</div></div>
+      <div class="pts-item"><div class="pts-place">6th</div><div class="pts-val">25</div></div>
+      <div class="pts-item"><div class="pts-place">7th</div><div class="pts-val">10</div></div>
+      <div class="pts-item"><div class="pts-place">8th</div><div class="pts-val">0</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay" onclick="handleOverlayClick(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-player">
+      <div class="av av-md" id="modalAv"></div>
+      <div class="info"><h3 id="modalName"></h3><p id="modalSub"></p></div>
+    </div>
+    <div class="score-label">Round 4 net score vs par</div>
+    <div class="score-display blank" id="scoreDisplay">—</div>
+    <div class="quick-btns">
+      <button class="quick-btn under" onclick="quickSet(-5)">-5</button>
+      <button class="quick-btn under" onclick="quickSet(-4)">-4</button>
+      <button class="quick-btn under" onclick="quickSet(-3)">-3</button>
+      <button class="quick-btn under" onclick="quickSet(-2)">-2</button>
+      <button class="quick-btn under" onclick="quickSet(-1)">-1</button>
+    </div>
+    <div class="quick-btns">
+      <button class="quick-btn even"  onclick="quickSet(0)">E</button>
+      <button class="quick-btn over"  onclick="quickSet(1)">+1</button>
+      <button class="quick-btn over"  onclick="quickSet(2)">+2</button>
+      <button class="quick-btn over"  onclick="quickSet(3)">+3</button>
+      <button class="quick-btn over"  onclick="quickSet(4)">+4</button>
+    </div>
+    <div class="quick-btns">
+      <button class="quick-btn over" onclick="quickSet(5)">+5</button>
+      <button class="quick-btn over" onclick="quickSet(6)">+6</button>
+      <button class="quick-btn over" onclick="quickSet(7)">+7</button>
+      <button class="quick-btn over" onclick="quickSet(8)">+8</button>
+      <button class="quick-btn over" onclick="quickSet(9)">+9</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-clear" onclick="clearScore()">Clear</button>
+      <button class="btn-save" onclick="saveScore()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+// ============================================================
+// STEP 1: PASTE YOUR FIREBASE CONFIG HERE
+// Replace the placeholder below with the config object you
+// copy from the Firebase console (see setup instructions).
+// ============================================================
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyA32ZC0hD7ceDt02zXmo7lu1Oi5D_Ep33c",
+  authDomain: "golf-trip-2026-72b13.firebaseapp.com",
+  databaseURL: "https://golf-trip-2026-72b13-default-rtdb.firebaseio.com",
+  projectId: "golf-trip-2026-72b13",
+  storageBucket: "golf-trip-2026-72b13.firebasestorage.app",
+  messagingSenderId: "76800577817",
+  appId: "1:76800577817:web:c26282f19668f3cba5b588"
+};
+// ============================================================
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const PLAYERS = [
+  {name:'Steve', hcp:22.6, av:'SV', bg:'#B5D4F4', tc:'#0C447C'},
+  {name:'Nick',  hcp:10.9, av:'NK', bg:'#9FE1CB', tc:'#085041'},
+  {name:'Adam',  hcp:16.0, av:'AM', bg:'#FAC775', tc:'#633806'},
+  {name:'Erik',  hcp:16.0, av:'EK', bg:'#F5C4B3', tc:'#712B13'},
+  {name:'Jason', hcp:18.0, av:'JS', bg:'#CECBF6', tc:'#3C3489'},
+  {name:'Davy',  hcp:17.2, av:'DV', bg:'#F4C0D1', tc:'#72243E'},
+  {name:'Andy',  hcp:36.0, av:'AN', bg:'#C0DD97', tc:'#27500A'},
+  {name:'Dan',   hcp:20.0, av:'DN', bg:'#D3D1C7', tc:'#444441'},
+];
+const PLACE_PTS    = [75,60,50,45,35,25,10,0];
+const PLACE_LABELS = ['1st','2nd','3rd','4th','5th','6th','7th','8th'];
+
+let db, dataRef;
+let priors    = {};
+let netScores = {};
+let activePlayer = null, pendingScore = null;
+let isEditor = false;   // set true for whoever enters scores
+
+PLAYERS.forEach(p => { priors[p.name] = 0; netScores[p.name] = null; });
+
+// ── CHECK CONFIG ─────────────────────────────────────────────
+function isConfigured() {
+  return FIREBASE_CONFIG.apiKey !== 'PASTE_YOUR_API_KEY_HERE';
+}
+
+// ── INIT ─────────────────────────────────────────────────────
+if (!isConfigured()) {
+  document.getElementById('configBanner').style.display = 'block';
+  document.getElementById('updated').textContent = 'Not connected — see setup instructions';
+} else {
+  const app = initializeApp(FIREBASE_CONFIG);
+  db      = getDatabase(app);
+  dataRef = ref(db, 'golftrip2026');
+
+  // Listen for live changes from Firebase
+  onValue(dataRef, (snapshot) => {
+    const data = snapshot.val();
+    if (data) {
+      if (data.priors)    priors    = {...priors,    ...data.priors};
+      if (data.netScores) netScores = {...netScores, ...data.netScores};
+    }
+
+    // First load — decide if setup is needed
+    if (!data || !data.setupDone) {
+      document.getElementById('setupPanel').style.display = 'block';
+      document.getElementById('leaderboard').style.display = 'none';
+      buildSetup();
+    } else {
+      document.getElementById('setupPanel').style.display = 'none';
+      document.getElementById('leaderboard').style.display = 'block';
+      render();
+    }
+
+    const syncEl = document.getElementById('syncStatus');
+    syncEl.textContent = '● Live · updated ' + new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    syncEl.className = 'sync-status live';
+    document.getElementById('updated').textContent = 'Live · ' + new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  }, (error) => {
+    const syncEl = document.getElementById('syncStatus');
+    syncEl.textContent = '● Connection error — check internet';
+    syncEl.className = 'sync-status err';
+    document.getElementById('updated').textContent = 'Connection error';
+  });
+}
+
+// ── WRITE TO FIREBASE ─────────────────────────────────────────
+function pushToFirebase() {
+  if (!db) return;
+  set(dataRef, { priors, netScores, setupDone: true });
+}
+
+// ── SETUP ─────────────────────────────────────────────────────
+function buildSetup() {
+  document.getElementById('setupGrid').innerHTML = PLAYERS.map(p => `
+    <div class="setup-item">
+      <div class="av av-sm" style="background:${p.bg};color:${p.tc}">${p.av}</div>
+      <span class="sname">${p.name}</span>
+      <input type="number" id="prior_${p.name}" value="${priors[p.name]||0}" min="0" max="999" inputmode="numeric">
+    </div>`).join('');
+}
+
+window.savePriors = function() {
+  PLAYERS.forEach(p => { priors[p.name] = parseFloat(document.getElementById('prior_'+p.name).value)||0; });
+  pushToFirebase();
+};
+
+window.toggleSetup = function() {
+  const panel = document.getElementById('setupPanel');
+  panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+  buildSetup();
+};
+
+// ── SCORING LOGIC ─────────────────────────────────────────────
+function calcPlacement(scored) {
+  const sorted = [...scored].sort((a,b) => a.net - b.net);
+  const res = {};
+  let i = 0;
+  while (i < sorted.length) {
+    let j = i;
+    while (j < sorted.length && sorted[j].net === sorted[i].net) j++;
+    const pts = PLACE_PTS.slice(i,j).reduce((a,b)=>a+b,0)/(j-i);
+    for (let k=i;k<j;k++) res[sorted[k].name] = {pts: Math.round(pts*10)/10, rank: i+1};
+    i = j;
+  }
+  return res;
+}
+
+// ── RENDER ─────────────────────────────────────────────────────
+function render() {
+  const scored = PLAYERS.filter(p => netScores[p.name] !== null && netScores[p.name] !== undefined)
+                        .map(p => ({name:p.name, net:netScores[p.name]}));
+  const placement = calcPlacement(scored);
+
+  const all = PLAYERS.map(p => {
+    const pl    = placement[p.name];
+    const r4pts = pl ? pl.pts : 0;
+    const r4rank = pl ? pl.rank : null;
+    const grand = (priors[p.name]||0) + r4pts;
+    return {...p, net: netScores[p.name]??null, r4pts, r4rank, prior: priors[p.name]||0, grand};
+  });
+
+  // Sort by grand total desc; unscored at bottom sorted by prior
+  all.sort((a,b) => {
+    if (a.net === null && b.net === null) return b.prior - a.prior;
+    if (a.net === null) return 1;
+    if (b.net === null) return -1;
+    return b.grand - a.grand;
+  });
+
+  // Assign overall rank
+  let gi = 0;
+  while (gi < all.length) {
+    if (all[gi].net === null) { gi++; continue; }
+    let gj = gi;
+    while (gj < all.length && all[gj].grand === all[gi].grand && all[gj].net !== null) gj++;
+    for (let k=gi;k<gj;k++) all[k].overallRank = gi+1;
+    gi = gj;
+  }
+
+  document.getElementById('tbody').innerHTML = all.map(p => {
+    const orank   = p.overallRank;
+    const netStr  = p.net === null ? '—' : p.net === 0 ? 'E' : p.net > 0 ? '+'+p.net : ''+p.net;
+    const netCls  = p.net === null ? 'blank' : p.net < 0 ? 'under' : p.net === 0 ? 'even' : 'over';
+    const rankCls = orank===1?'r1':orank===2?'r2':orank===3?'r3':'';
+    const rowCls  = (orank===1?'rank-1 ':'') + 'editable';
+    const rankDisp  = orank ? PLACE_LABELS[orank-1] : '—';
+    const grandDisp = p.net !== null ? Math.round(p.grand*10)/10 : '—';
+    return `<tr class="${rowCls}" onclick="openModal('${p.name}')">
+      <td><span class="rank-num ${rankCls}">${rankDisp}</span></td>
+      <td class="left"><div class="player-cell">
+        <div class="av av-sm" style="background:${p.bg};color:${p.tc}">${p.av}</div>
+        <div><div class="name">${p.name}</div><div class="hcp">HCP ${p.hcp}</div></div>
+      </div></td>
+      <td><span class="net-val ${netCls}">${netStr}</span></td>
+      <td class="r4pts-val">${p.net !== null ? p.r4pts : '—'}</td>
+      <td class="prior-val">${p.prior}</td>
+      <td class="grand-val">${grandDisp}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── MODAL ──────────────────────────────────────────────────────
+window.openModal = function(name) {
+  activePlayer = PLAYERS.find(p => p.name === name);
+  pendingScore = netScores[name] ?? null;
+  document.getElementById('modalName').textContent = name;
+  document.getElementById('modalSub').textContent = 'HCP '+activePlayer.hcp+' · prior '+(priors[name]||0)+' pts';
+  const av = document.getElementById('modalAv');
+  av.textContent = activePlayer.av; av.style.background = activePlayer.bg; av.style.color = activePlayer.tc;
+  updateDisplay();
+  document.getElementById('modalOverlay').classList.add('open');
+};
+
+window.closeModal = function() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  activePlayer = null; pendingScore = null;
+};
+
+window.handleOverlayClick = function(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+};
+
+function updateDisplay() {
+  const el = document.getElementById('scoreDisplay');
+  if (pendingScore === null) { el.textContent='—'; el.className='score-display blank'; }
+  else if (pendingScore===0) { el.textContent='E'; el.className='score-display even'; }
+  else if (pendingScore<0)   { el.textContent=pendingScore; el.className='score-display under'; }
+  else                       { el.textContent='+'+pendingScore; el.className='score-display over'; }
+}
+
+window.quickSet = function(v) { pendingScore = v; updateDisplay(); };
+window.clearScore = function() { pendingScore = null; updateDisplay(); };
+
+window.saveScore = function() {
+  if (!activePlayer) return;
+  netScores[activePlayer.name] = pendingScore;
+  pushToFirebase();
+  closeModal();
+};
+</script>
+</body>
+</html>
